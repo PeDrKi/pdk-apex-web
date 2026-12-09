@@ -166,10 +166,34 @@ frontend/
   src/lib/           payload (mã hoá Web Crypto), logo, zip, codec
   src/components/    EmbedPanel, ExtractPanel, BatchPanel, AttackPanel, ComparePanel, AboutPanel, Dropzone
 run-dev.bat, run-prod.bat, run-prod.sh
+cap-nhat-web.bat   commit + push + deploy lại Vercel
+dong-goi-luu-tru.bat  dọn, push lần cuối và nén zip lưu trữ
 ```
 
 ## Ghi chú
 
-- Tính năng BC7-aware của apexmark (cần AMD Compressonator) đang tắt trên web vì máy chủ thường không có công cụ này.
+- Web nén BC7 thật ngay trong máy chủ (ispc-texcomp + texture2ddecoder); nếu có AMD Compressonator thì dùng Compressonator.
 - Nén JPEG chất lượng thấp, chỉnh sửa mạnh hay chụp màn hình có thể làm hỏng thông điệp. Mức “Bền vững” chịu được
   JPEG ~85, cắt mép và nhiễu nhẹ trong thử nghiệm.
+
+## Lưu trữ và khởi động lại dự án
+
+Đóng dự án: bấm đúp `dong-goi-luu-tru.bat`. Nó xoá file thừa, push lên GitHub lần cuối rồi nén cả thư mục
+(kèm lịch sử `.git`) thành `..\pdk-apex-web-luu-tru-<ngày>.zip`. Bản zip bỏ `node_modules`, `.venv`, `dist`,
+bộ nhớ đệm và file `.env` (bí mật không nằm trong zip; chúng nằm trong Environment của Render).
+
+Khởi động lại sau này:
+
+1. Giải nén zip (hoặc `git clone https://github.com/PeDrKi/pdk-apex-web`).
+2. Bấm đúp `run-dev.bat`: lần đầu nó tự tạo `backend\.venv` và cài `frontend\node_modules`, rồi mở http://localhost:5173.
+3. Sửa code, chạy test bằng `backend\.venv\Scripts\pytest` trong thư mục `backend`.
+4. Đưa lên web bằng `cap-nhat-web.bat` như trước.
+
+Trước khi làm tiếp, kiểm tra các dịch vụ miễn phí còn sống:
+
+- Supabase tạm dừng dự án miễn phí sau một thời gian không dùng. Vào supabase.com, mở dự án và bấm Restore.
+  Nếu dự án đã bị xoá, tạo dự án mới rồi đặt lại `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` trên Render
+  (xem DEPLOY.md).
+- Render (backend) ngủ khi không có truy cập; lần mở đầu tiên mất khoảng 1 phút. Kiểm tra
+  https://pdk-apex-api.onrender.com/api/health.
+- Vercel (giao diện) không cần làm gì.
